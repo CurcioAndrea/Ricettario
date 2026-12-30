@@ -439,7 +439,7 @@ function setNav(hs,focus){
 }
 const rid=(f,cb)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL("image/jpeg",0.7))};im.src=u};
 const f2=v=>v.toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2});
-const PRE=[["Bassa",0.4],["Teglia",0.5],["Alta",0.56],["Focaccia morbida",0.6],["Ripiena",0.9]],DEFD={r:{a:40,b:30},q:{a:30},c:{a:16}};
+const PRE=[["Bassa",0.4],["Teglia",0.5],["Alta",0.56],["Focaccia morbida",0.6],["Ripiena",0.8]],DEFD={r:{a:40,b:30},q:{a:30},c:{a:16}};
 const panCfg=r=>({f:"r",a:40,b:30,ind:0.5,...LS.g("tegliaUltima",{}),...(r.indDef&&!LS.g("teglia:"+r.nome,null)?{ind:r.indDef}:{}),...LS.g("teglia:"+r.nome,{})});
 const panArea=c=>c.f=="r"?c.a*c.b:c.f=="q"?c.a*c.a:Math.PI*c.a*c.a; // cm²
 const pesoPanetto=r=>{const v=LS.g("panetto:"+r.nome,null),p=r.pesoPan;return v>=p.min&&v<=p.max?v:p.def};
