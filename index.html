@@ -95,6 +95,10 @@ fieldset:disabled,input:disabled{opacity:.55}
 .pt{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.pt i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
 .rw.done .ed,.rw.done .rf{display:none}.rw.done .ck{min-height:48px}.rw.done .ck span{font-size:.95rem}
 .fo{display:block;width:100%;border-radius:10px;margin-bottom:6px}
+.seg3{grid-template-columns:repeat(3,1fr)}
+.pre{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.pre button{padding:8px 4px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-weight:600;font-size:.85rem}.pre button small{display:block;font-weight:400;color:var(--mute)}.pre button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}.pre button.on small{color:var(--bg)}
+#pk{width:100%;height:36px;accent-color:var(--acc)}
+.ver{text-align:center;color:var(--mute);font-size:.8rem;margin-top:24px}
 .close{width:100%;margin-top:14px;padding:14px;border:0;border-radius:10px;background:var(--acc);color:var(--bg);font-weight:700}
 </style>
 </head>
@@ -107,30 +111,35 @@ fieldset:disabled,input:disabled{opacity:.55}
 // pct = % sulla base (farina, oppure acqua nella napoletana); fix = quantità per porzione
 const LM = {farinaPct:200, acquaPct:45, nota:"Va fatto prima il rinfresco con il bagnetto di 20 minuti con acqua a 20 gradi e 2 g di zucchero per litro."};
 // Sezioni: ogni ricetta ha sez = posizione in questo elenco (0 = Pizze e focacce, 1 = Pane, 2 = Dolci)
-const SEZ=["Pizze e focacce","Pane","Dolci"];
+const VERSIONE="v0.2.2beta";
+const SEZ=["Pizze","Pane","Dolci","Teglia"];
 const R = [
- {sez:0,nome:"Focaccia Genovese", unita:"teglie", qta:1, passo:1, farinaPerUnita:512,
+ {sez:3,pan:true,nome:"Focaccia Genovese", unita:"teglie", qta:1, passo:1, farinaPerUnita:512,
   ingr:[["acqua",60,null,null,"ml"],["lievito fresco birra",0.3,0.3,0.7,"g"],["lievito madre",10,10,20,"g"],["olio",5,3,5,"g"],["sale",3,1.8,3,"g"],["malto",2,2,4,"g"]],
   extra:[["Salamoia",[["acqua",30,"ml"],["olio",30,"ml"],["sale grosso",5,"g"]]]],
   link:"https://www.accademianazionalepizzadoc.it/focaccia-genovese-ricetta-fugassa-ligure-originale/"},
- {sez:0,nome:"Schiacciata siciliana", unita:"teglia", qta:1, passo:1, farinaPerUnita:500, nota:"Farina: 400 semola - 100 doppio 0 (per 1 teglia)",
+ {sez:3,pan:true,nome:"Schiacciata siciliana", unita:"teglia", qta:1, passo:1, farinaPerUnita:500, split:[["semola",0.8],["doppio 0",0.2]],
   ingr:[["acqua",70,null,null,"ml"],["sale",2.4,null,null,"g"],["lievito fresco",0.5,null,null,"g"],["zucchero",0.1,null,null,"cucchiaino"]],
   cottura:"Infornare metà forno, 30 minuti a 180° ventilato (testare 200)",
   link:"https://blog.giallozafferano.it/ilcaldosaporedelsud/scacciata-di-tuma/"},
- {sez:0,nome:"Pizza ripiena", unita:"porzioni", qta:1, passo:1, nota:"Farina 00",
-  fisso:[["farina",600,"g"],["acqua",150,"ml"],["latte",150,"ml"],["sale",15,"g"],["lievito fresco",15,"g"],["olio",130,"ml"]],
-  cottura:"Infornare metà forno, 30 minuti a 180° statico",
-  link:"https://www.ricettemania.it/ricetta-pizza-di-scarola-antonino-cannavacciuolo-16029.html"},
- {sez:0,nome:"Pizza in teglia", unita:"teglie", qta:1, passo:1, farinaPerUnita:400,
+ {sez:3,pan:true,nome:"Pizza in teglia", unita:"teglie", qta:1, passo:1, farinaPerUnita:400,
   ingr:[["acqua",70,70,80,"ml"],["lievito fresco birra",0.3,0.3,0.7,"g"],["lievito madre",10,10,20,"g"],["olio",3.5,3,5,"g"],["sale",2.3,1.8,3,"g"],["malto",2,2,4,"g"]],
   cottura:"11 minuti sulla base e 4 minuti in alto, forno modalità pizza a 230°"},
- {sez:0,nome:"Pizza Padellino", unita:"padellini", qta:1, passo:1, farinaPerUnita:130, nota:"Il panetto finale è di 220 g",
+ {sez:3,pan:true,nome:"Pizza in teglia SLM",unita:"teglie",qta:1,passo:1,farinaPerUnita:400,nota:"È pensata per lievitazione in giornata",
+  ingr:[["acqua",65,60,70,"ml"],["lievito fresco birra",1,0.3,1.5,"g"],["olio",3.5,3,5,"g"],["sale",2.3,1.8,3,"g"]],
+  lievit:"2h in massa in ciotola, dopo stendere in teglia e far lievitare in teglia",
+  cottura:"Forno in modalità pizza a 230°. Sulla base per 11 minuti e 4 minuti in alto"},
+ {sez:3,pan:true,indDef:0.9,nome:"Pizza ripiena",unita:"teglie",qta:1,passo:1,farinaPerUnita:600,nota:"Farina di semola",
+  ingr:[["acqua",25,25,40,"ml"],["latte",25,25,40,"ml"],["olio",5,3,5,"g"],["sale",2.5,1.8,3,"g"],["lievito fresco",0.6,0.3,1.5,"g"]],
+  cottura:"Infornare metà forno, 30 minuti a 180° statico",
+  link:"https://www.ricettemania.it/ricetta-pizza-di-scarola-antonino-cannavacciuolo-16029.html"},
+ {sez:3,pan:true,nome:"Pizza Padellino", unita:"padellini", qta:1, passo:1, farinaPerUnita:130,
   ingr:[["acqua",70,70,80,"ml"],["lievito fresco birra",0.5,0.3,0.7,"g"],["lievito madre",10,10,20,"g"],["olio",3.5,3,5,"g"],["sale",2.3,1.8,3,"g"]]},
- {sez:0,nome:"Pizza napoletana", unita:"panetti", qta:3, passo:1, acquaPerUnita:85, farinaAcquaPct:62, baseAcqua:true, panetto:true,
+ {sez:0,pesoPan:{min:180,max:300,def:220},nome:"Pizza napoletana", unita:"panetti", qta:3, passo:1, acquaPerUnita:85, farinaAcquaPct:62, baseAcqua:true, panetto:true,
   nota:"Disciplinare pizza verace napoletana. Panetto di circa 220 g. Acqua 55–62% sulla farina. Sale e lievito sono calcolati sull'acqua.",
   ingr:[["sale",4.5,4,6,"g"],["lievito fresco birra",0.16,0.01,0.3,"g"]],
   cottura:"Al bbq con pietra refrattaria"},
- {sez:0,nome:"Schiacciata",unita:"teglie",qta:1,passo:1,farinaPerUnita:600,nota:"Farina di semola",
+ {sez:3,pan:true,nome:"Schiacciata",unita:"teglie",qta:1,passo:1,farinaPerUnita:600,nota:"Farina di semola",
   ingr:[["acqua",80,80,90,"ml"],["lievito madre",20,null,null,"g"],["olio",3,3,5,"g"],["sale",2.5,1.8,3,"g"],["malto",2.5,2,4,"g"]],
   cottura:"Forno in modalità pizza a 230°. Sulla base per circa 15 minuti",link:"Pag. 180 Libro Bonci"},
  {sez:2,nome:"Waffle senza burro",unita:"porzioni",qta:1,passo:1,nota:"Farina 00",
@@ -170,9 +179,12 @@ function calcola(r,n,ov){
   const righe=[];let farina,acqua,base;const P=(nome,d)=>ov[nome]??d;
   if(r.fisso){r.fisso.forEach(([nome,q,u])=>righe.push({nome,q:q*n,u}));}
   else{
-    if(r.baseAcqua){const fp=P("acqua",r.farinaAcquaPct);acqua=r.acquaPerUnita*n;farina=acqua/fp*100;base=acqua;
+    if(r.baseAcqua){const fp=P("acqua",r.farinaAcquaPct);if(r.pesoPan){const sp=r.ingr.reduce((s,[nm,pc,,,u])=>s+(u=="g"||u=="ml"?P(nm,pc):0),0);acqua=pesoImpasto(r,n)/(1+100/fp+sp/100)}else acqua=r.acquaPerUnita*n;farina=acqua/fp*100;base=acqua;
       righe.push({nome:"farina",q:farina,u:"g"},{nome:"acqua",q:acqua,u:"ml",pct:fp,def:r.farinaAcquaPct,min:55,max:62,su:"farina"});}
-    else{farina=r.farinaPerUnita*n;base=farina;righe.push({nome:"farina",q:farina,u:"g"});}
+    else{
+      if(r.pan){const Wt=pesoImpasto(r,n),sp=r.ingr.reduce((s,[nm,pc,,,u])=>s+(u=="g"||u=="ml"?P(nm,pc):0),0);farina=Wt/(1+sp/100)}
+      else farina=r.farinaPerUnita*n;
+      base=farina;righe.push({nome:"farina",q:farina,u:"g",split:r.split?r.split.map(([nm,p])=>`${fmt(farina*p,0)} g ${nm}`).join(" · "):null});}
     r.ingr.forEach(([nome,pct,min,max,u])=>{const p=P(nome,pct);righe.push({nome,q:base*p/100,u,pct:p,def:pct,min,max,su:r.baseAcqua?"acqua":"farina"})});
   }
   return righe;
@@ -196,7 +208,7 @@ function ricette(){
     const fi=idx(LS.g("fav",[])),re=idx(LS.g("rec",[]));
     return (fi.length?sec("fav","⭐ Preferiti",fi.length,true,fi.map(row).join("")):"")
      +(re.length?sec("rec","🕘 Ultime usate",re.length,true,re.map(row).join("")):"")
-     +SEZ.map((s,k)=>{const rs=R.map((r,i)=>i).filter(i=>R[i].sez===k);return sec("s"+k,SECI[k][0]+" "+s,rs.length,rs.length>0,rs.length?rs.map(row).join(""):'<div class="empty">Nessuna ricetta per ora</div>')}).join("")
+     +[3,0,1,2].map(k=>{const s=SEZ[k],rs=R.map((r,i)=>i).filter(i=>R[i].sez===k);return sec("s"+k,SECI[k][0]+" "+s,rs.length,rs.length>0,rs.length?rs.map(row).join(""):'<div class="empty">Nessuna ricetta per ora</div>')}).join("")
      +sec("lm","🥣 Lievito madre",null,true,`<button class="item" id="rin"><span>Rinfresco lievito madre<small>Dal lievito di partenza, con temperatura dell'acqua</small></span><i class="dot"></i></button>`);
   };
   $("#app").innerHTML=`<h1>Ricette</h1><input id="q" class="fx" type="search" placeholder="Cerca ricetta" aria-label="Cerca ricetta" style="width:100%;margin-bottom:12px"><div id="lista"></div>`;
@@ -212,9 +224,9 @@ function ricette(){
 function home(){
   const it=(id,ico,t,s)=>`<button class="item ic" id="${id}"><i class="ico">${ico}</i><span>${t}<small>${s}</small></span></button>`;
   $("#app").innerHTML=`<div class="hero"><img src="icon-192.png" alt="" width="56" height="56"><div><h1>Ricette Andrea</h1><p>Impasti, lievito madre e tentativi</p></div></div>`
-   +it("hr","📖","Ricette","Pizze e focacce, Pane, Dolci, Lievito madre")+it("far","🌾","Farine","Le tue note sulle farine")+it("tt","📝","Tentativi salvati","Le ricette già fatte, con voti, note e foto")
+   +it("hr","📖","Ricette","Teglia, Pizze, Pane, Dolci, Lievito madre")+it("far","🌾","Farine","Le tue note sulle farine")+it("tt","📝","Tentativi salvati","Le ricette già fatte, con voti, note e foto")
    +it("ex","💾","Salva copia di sicurezza","Scarica un file con note, preferiti, tentativi e foto")+it("im","♻️","Ripristina da copia","Carica un file salvato in precedenza")
-   +'<input type="file" id="fi" accept=".json,application/json" hidden>';
+   +`<input type="file" id="fi" accept=".json,application/json" hidden><div class="ver">Ricette Andrea · ${VERSIONE}</div>`;
   bind("#hr",()=>location.hash="ricette");bind("#far",()=>location.hash="farine");bind("#tt",()=>location.hash="tentativi");
   bind("#ex",esporta);bind("#im",()=>$("#fi").click());
   $("#fi").onchange=e=>{if(e.target.files[0])importa(e.target.files[0])};
@@ -227,22 +239,25 @@ function ricetta(i){
   const b0=calcola(r,n,{});
   const rg=x=>x.min!=null&&x.max!=null&&x.max>x.min;
   const st=x=>x.max-x.min<0.5?0.01:x.max-x.min<3?0.1:0.5;
-  const sub=x=>x.pct==null?"":`${fmt(x.pct,2)}% su ${x.su}${rg(x)?` (${fmt(x.min,2)}–${fmt(x.max,2)}%)`:""}${x.pct!==x.def?` · ricetta: ${fmt(x.def,2)}%`:""}`;
+  const sub=x=>x.pct==null?(x.split||""):`${fmt(x.pct,2)}% su ${x.su}${rg(x)?` (${fmt(x.min,2)}–${fmt(x.max,2)}%)`:""}${x.pct!==x.def?` · ricetta: ${fmt(x.def,2)}%`:""}`;
   $("#app").innerHTML=`<button class="back" id="bk">‹ Ricette</button><div class="hd"><h2>${esc(r.nome)}</h2><button class="star" id="fv"></button></div>
-  <div class="stepper"><label for="n">${cap(r.unita)}</label><button id="m" aria-label="Meno">−</button><input id="n" type="number" inputmode="decimal" min="${r.passo}" step="${r.passo}" value="${n}"><button id="p" aria-label="Più">+</button></div>
+  ${r.pan?panHtml(r):r.pesoPan?pesoHtml(r):""}<div class="stepper"><label for="n">${cap(r.unita)}</label><button id="m" aria-label="Meno">−</button><input id="n" type="number" inputmode="decimal" min="${r.passo}" step="${r.passo}" value="${n}"><button id="p" aria-label="Più">+</button></div>${r.pan||r.pesoPan?'<div class="tot" id="pw" style="margin:10px 2px 0"></div>':""}
   <h3>Impasto</h3><div class="rows" id="rows">${b0.map((x,k)=>{const lm=x.nome=="lievito madre";
     return `<div class="rw${lm?" lm":""}"><div class="row"><span>${esc(cap(x.nome))}<small class="pc"></small>${lm?`<button class="rf" data-k="${k}">Calcola rinfresco</button>`:""}</span><b class="q"></b></div>${rg(x)?`<div class="sl"><input type="range" data-n="${esc(x.nome)}" aria-label="Percentuale ${esc(x.nome)}" min="${x.min}" max="${x.max}" step="${st(x)}" value="${ov[x.nome]??x.def}"></div>`:""}</div>`}).join("")}</div>
   <button class="back" id="rst" hidden>Ripristina le percentuali della ricetta</button><div class="tot" id="tot"></div><div class="bar"><div class="bi"><button class="close" id="cf">Conferma ricetta</button></div></div>
   ${(r.extra||[]).map((e,k)=>`<h3>${esc(e[0])}</h3><div class="rows" id="ex${k}"></div>`).join("")}
   ${r.nota?`<h3>Note</h3><div class="rows"><div class="note">${esc(r.nota)}</div></div>`:""}
+  ${r.lievit?`<h3>Lievitazione</h3><div class="rows"><div class="note">${esc(r.lievit)}</div></div>`:""}
   ${r.cottura?`<h3>Cottura</h3><div class="rows"><div class="note">${esc(r.cottura)}</div></div>`:""}
   ${r.link?`<h3>Ricetta</h3><div class="rows"><div class="note">${/^https?:/.test(r.link)?`<a href="${esc(r.link)}" target="_blank" rel="noopener">Apri la ricetta online</a>`:esc(r.link)}</div></div>`:""}
   <h3>Le mie note</h3><textarea id="nt" class="fx" rows="4" style="width:100%" placeholder="Annotazioni su questa ricetta…"></textarea>`;
   const Q=[...document.querySelectorAll("#rows .q")],PC=[...document.querySelectorAll("#rows .pc")];
   const upd=()=>{
     cur=calcola(r,n,ov);
+    if(r.pesoPan)$("#pw").textContent=`Panetto ${fmt(pesoPanetto(r),0)} g × ${fmt(n)} = ${fmt(pesoPanetto(r)*n,0)} g di impasto`;
+    if(r.pan){const c=panCfg(r),A=panArea(c),w=A>0?A*c.ind:0;$("#pw").textContent=w>0?`Area ${fmt(A,0)} cm² × ${f2(c.ind)} = ${fmt(w,0)} g per teglia · impasto totale ${fmt(w*n,0)} g`:"Inserisci le misure della teglia"}
     cur.forEach((x,k)=>{Q[k].textContent=`${fmt(x.q)} ${x.u}`;PC[k].textContent=sub(x)});
-    if(r.panetto)$("#tot").textContent=`Peso per panetto: circa ${fmt(cur.reduce((s,x)=>s+x.q,0)/n,0)} g`;
+    if(r.panetto&&!r.pesoPan)$("#tot").textContent=`Peso per panetto: circa ${fmt(cur.reduce((s,x)=>s+x.q,0)/n,0)} g`;
     (r.extra||[]).forEach((e,k)=>$("#ex"+k).innerHTML=e[1].map(([nome,q,u])=>`<div class="row"><span>${esc(cap(nome))}</span><b>${fmt(q*n)} ${u}</b></div>`).join(""));
     $("#rst").hidden=!Object.keys(ov).length;
   };
@@ -261,6 +276,7 @@ function ricetta(i){
   bind("#cf",()=>{const s=ST[r.nome]||LS.g("corso:"+r.nome,null);
     if(s&&(s.chk.length||s.acqua||s.farine.some(f=>f.g)||Object.keys(s.vals).length)&&confirm("C'è un tentativo in corso per questa ricetta. Ripartire da zero?")){delete ST[r.nome];LS.d("corso:"+r.nome)}
     location.hash="c"+i});
+  if(r.pan)bindPan(r,upd);if(r.pesoPan)bindPeso(r,upd);
   sf();upd();
 }
 const bind=(s,f)=>{const e=$(s);if(e)e.onclick=f};
@@ -333,7 +349,7 @@ function conferma(i){
     const ed=t=="f"?`<fieldset class="ed" data-ed="f" data-lk="${k}"></fieldset>`:t=="a"?`<fieldset class="ed" data-lk="${k}"><input id="ar" type="range" min="0" max="${Math.ceil(x.q*1.2)}" step="${x.q>=100?1:0.5}" value="${aVal()}" aria-label="Acqua inserita"><div class="rd"><input class="fx" id="aq" type="number" inputmode="decimal" step="any" value="${esc(String(st.acqua))}" aria-label="Acqua inserita in grammi"><span>g</span><span id="ap"></span></div></fieldset>`:"";
     return `<div class="rw${lm?" lm":""}"><div class="cr"><button class="ck" data-k="${k}" role="checkbox" aria-checked="false"><i class="bx"></i><span>${esc(cap(x.nome))}${sub?`<small>${sub}</small>`:""}</span></button>${right}</div>${ed}${lm?`<button class="rf" data-k="${k}">Calcola rinfresco</button>`:""}</div>`;
   };
-  $("#app").innerHTML=`<button class="back" id="bk">‹ Ricetta</button><h2>${esc(r.nome)}</h2><div class="tot" style="margin:-8px 0 4px">${fmt(nn)} ${esc(r.unita)}</div>
+  $("#app").innerHTML=`<button class="back" id="bk">‹ Ricetta</button><h2>${esc(r.nome)}</h2><div class="tot" style="margin:-8px 0 4px">${fmt(nn)} ${esc(r.unita)}${r.pan||r.pesoPan?" · "+esc(panDesc(r)):""}</div>
   <div class="lab">Modalità di impasto</div><div class="seg" role="radiogroup" aria-label="Modalità di impasto">${["Planetaria","Spirale","Tuffante","Manuale"].map(m=>`<button role="radio" data-m="${m}" aria-checked="${st.imp===m}" class="${st.imp===m?"on":""}">${m}</button>`).join("")}</div>
   <div class="stk"><div class="prog" id="pg" role="status"></div><div class="pt"><i id="pb"></i></div></div>`
    +grp.map(([t,rs])=>`<h3>${esc(t)}</h3><div class="rows">${rs.map(rowHtml).join("")}</div>`).join("")
@@ -369,7 +385,7 @@ function conferma(i){
       if(e)e.scrollIntoView({behavior:window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})}});
   document.querySelectorAll(".rf").forEach(b=>b.onclick=()=>popup(used(b.dataset.k)>0?used(b.dataset.k):M[b.dataset.k].q));
   bind("#svb",()=>{
-    const prev=LS.g("tent",[]).find(z=>z.id===st.saved)||{},rec={note:prev.note||"",voto:prev.voto||0,id:st.saved||Date.now(),data:$("#dt").value||oggi(),ricetta:r.nome,sezione:SEZ[r.sez],qta:nn,unita:r.unita,imp:st.imp,
+    const prev=LS.g("tent",[]).find(z=>z.id===st.saved)||{},rec={note:prev.note||"",voto:prev.voto||0,id:st.saved||Date.now(),data:$("#dt").value||oggi(),ricetta:r.nome,sezione:SEZ[r.sez],qta:nn,unita:r.unita,imp:st.imp,pan:r.pan||r.pesoPan?panDesc(r)+" · impasto "+fmt(pesoImpasto(r,nn),0)+" g":"",
       farine:st.farine.filter(f=>f.f&&num(f.g)>0).map(f=>({f:f.f,g:num(f.g)})),
       gruppi:grp.map(([t,rs])=>({t,r:rs.map(([k,x])=>({nome:x.nome,u:un(k),pct:x.pct??null,sug:+x.q.toFixed(2),uso:+used(k).toFixed(2)}))}))};
     LS.s("tent",[...LS.g("tent",[]).filter(z=>z.id!==rec.id),rec]);st.saved=rec.id;sv();draw()});
@@ -384,7 +400,7 @@ function tentativi(){
   $("#app").innerHTML="<h1>Tentativi salvati</h1>"+(all.length?`<div class="tf"><label>Ricetta<select class="fx" id="fr"><option value="">Tutte</option>${nomi.map(n=>`<option${n===tf.r?" selected":""}>${esc(n)}</option>`).join("")}</select></label><label>Ordina per<select class="fx" id="fo"><option value="data"${tf.o=="data"?" selected":""}>Più recenti</option><option value="voto"${tf.o=="voto"?" selected":""}>Voto più alto</option></select></label></div><div class="tot" id="ts" style="margin:10px 0"></div><div id="tl"></div>`:'<div class="empty">Nessun tentativo salvato</div>');
   if(!all.length)return;
   const upd=(id,fn)=>{const A=LS.g("tent",[]),z=A.find(q=>String(q.id)===String(id));if(z){fn(z);LS.s("tent",A)}};
-  const card=t=>`<details class="at rows" style="margin-bottom:10px"><summary><b>${esc(t.ricetta)}</b><small data-base="${esc(`${dm(t.data)} · ${fmt(t.qta)} ${t.unita}${t.imp?" · "+t.imp:""}`)}">${dm(t.data)} · ${fmt(t.qta)} ${esc(t.unita)}${t.imp?" · "+esc(t.imp):""}${t.voto?` · voto ${t.voto}/10`:""}</small></summary><div class="ab"><div class="nv"><div class="lab">Voto</div><div class="vt" data-v="${t.id}">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-n="${v}" class="${t.voto===v?"on":""}" aria-pressed="${t.voto===v}">${v}</button>`).join("")}</div><label class="fl">Note<textarea class="fx" rows="3" data-nt="${t.id}" placeholder="Com'è venuta? Cosa cambiare la prossima volta…">${esc(t.note||"")}</textarea></label><div class="ph" data-ph="${t.id}" style="margin:0 14px 10px">${phHtml(t.id)}</div></div>`
+  const card=t=>`<details class="at rows" style="margin-bottom:10px"><summary><b>${esc(t.ricetta)}</b><small data-base="${esc(`${dm(t.data)} · ${fmt(t.qta)} ${t.unita}${t.imp?" · "+t.imp:""}`)}">${dm(t.data)} · ${fmt(t.qta)} ${esc(t.unita)}${t.imp?" · "+esc(t.imp):""}${t.voto?` · voto ${t.voto}/10`:""}</small></summary><div class="ab">${t.pan?`<div class="note">${/^panetto/.test(t.pan)?"":"Teglia: "}${esc(t.pan)}</div>`:""}<div class="nv"><div class="lab">Voto</div><div class="vt" data-v="${t.id}">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-n="${v}" class="${t.voto===v?"on":""}" aria-pressed="${t.voto===v}">${v}</button>`).join("")}</div><label class="fl">Note<textarea class="fx" rows="3" data-nt="${t.id}" placeholder="Com'è venuta? Cosa cambiare la prossima volta…">${esc(t.note||"")}</textarea></label><div class="ph" data-ph="${t.id}" style="margin:0 14px 10px">${phHtml(t.id)}</div></div>`
     +t.gruppi.map(g=>`<h3 style="margin:12px 14px 4px">${esc(g.t)}</h3>`+g.r.map(x=>`<div class="row kv"><span>${esc(cap(x.nome))}${x.pct!=null?`<small>${fmt(x.pct,2)}%</small>`:""}</span><b>${fmt(x.uso)} ${esc(x.u)}<small>suggerito ${fmt(x.sug)}</small></b></div>`).join("")).join("")
     +(t.farine.length?`<h3 style="margin:12px 14px 4px">Farine usate</h3>`+t.farine.map(f=>`<div class="row kv"><span>${esc(f.f)}</span><b>${fmt(f.g)} g</b></div>`).join(""):"")
     +`<div class="note"><button class="lnk" data-d="${t.id}">Elimina</button></div></div></details>`;
@@ -411,7 +427,7 @@ function tentativi(){
   };
   $("#fr").onchange=e=>{tf.r=e.target.value;draw()};$("#fo").onchange=e=>{tf.o=e.target.value;draw()};draw();
 }
-const SECI=[["🍕","#c0562f"],["🍞","#b88a3e"],["🍰","#b5497a"]]; // icona e colore per ogni sezione di SEZ
+const SECI=[["🍕","#c0562f"],["🍞","#b88a3e"],["🍰","#b5497a"],["🥖","#a0663a"]]; // icona e colore per ogni sezione di SEZ
 function votiMedi(){const c={},s={};LS.g("tent",[]).forEach(t=>{c[t.ricetta]=(c[t.ricetta]||0)+1;if(t.voto>0)(s[t.ricetta]=s[t.ricetta]||[]).push(t.voto)});
   return Object.fromEntries(Object.keys(c).map(k=>[k,{n:c[k],avg:s[k]?s[k].reduce((a,b)=>a+b,0)/s[k].length:null}]))}
 const TABS=[["","🏠","Home"],["#ricette","📖","Ricette"],["#farine","🌾","Farine"],["#tentativi","📝","Tentativi"]];
@@ -422,9 +438,33 @@ function setNav(hs,focus){
   n.querySelectorAll("button").forEach(b=>b.onclick=()=>location.hash=b.dataset.h);
 }
 const rid=(f,cb)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL("image/jpeg",0.7))};im.src=u};
+const f2=v=>v.toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2});
+const PRE=[["Bassa",0.4],["Teglia",0.5],["Alta",0.56],["Focaccia morbida",0.6],["Ripiena",0.9]],DEFD={r:{a:40,b:30},q:{a:30},c:{a:16}};
+const panCfg=r=>({f:"r",a:40,b:30,ind:0.5,...LS.g("tegliaUltima",{}),...(r.indDef&&!LS.g("teglia:"+r.nome,null)?{ind:r.indDef}:{}),...LS.g("teglia:"+r.nome,{})});
+const panArea=c=>c.f=="r"?c.a*c.b:c.f=="q"?c.a*c.a:Math.PI*c.a*c.a; // cm²
+const pesoPanetto=r=>{const v=LS.g("panetto:"+r.nome,null),p=r.pesoPan;return v>=p.min&&v<=p.max?v:p.def};
+const pesoImpasto=(r,n)=>{if(r.pesoPan)return pesoPanetto(r)*n;const c=panCfg(r),A=panArea(c);return A>0&&c.ind>0?A*c.ind*n:0};
+const pesoHtml=r=>{const v=pesoPanetto(r),p=r.pesoPan;return `<h3 style="margin-top:12px">Peso del panetto</h3><input id="pk2" type="range" min="${p.min}" max="${p.max}" step="1" value="${v}" aria-label="Peso del panetto"><div class="tot" id="pv">${fmt(v,0)} g</div>`};
+function bindPeso(r,upd){const k=$("#pk2");k.oninput=()=>{const v=parseFloat(k.value);LS.s("panetto:"+r.nome,v);$("#pv").textContent=fmt(v,0)+" g";upd()}}
+const panDesc=r=>{if(r.pesoPan)return `panetto ${fmt(pesoPanetto(r),0)} g`;const c=panCfg(r);return (c.f=="r"?`rettangolare ${c.a}×${c.b} cm`:c.f=="q"?`quadrata ${c.a} cm`:`circolare raggio ${c.a} cm`)+` · carico ${f2(c.ind)}`};
+const panInner=c=>`<h3 style="margin-top:12px">Teglia</h3><div class="seg seg3" role="radiogroup" aria-label="Forma della teglia">${[["r","Rettangolare"],["q","Quadrata"],["c","Circolare"]].map(([k,l])=>`<button role="radio" data-pf="${k}" aria-checked="${c.f===k}" class="${c.f===k?"on":""}">${l}</button>`).join("")}</div>
+  <div class="tf" style="margin-top:10px">${c.f=="r"?`<label>Lato 1 (cm)<input class="fx" data-pd="a" type="number" inputmode="decimal" step="any" value="${c.a??""}"></label><label>Lato 2 (cm)<input class="fx" data-pd="b" type="number" inputmode="decimal" step="any" value="${c.b??""}"></label>`:`<label>${c.f=="q"?"Lato":"Raggio"} (cm)<input class="fx" data-pd="a" type="number" inputmode="decimal" step="any" value="${c.a??""}"></label>`}</div>
+  <div class="lab">Indice di carico (g/cm²)</div><div class="pre">${PRE.map(([nm,v])=>`<button data-pi="${v}" class="${Math.abs(c.ind-v)<0.0005?"on":""}">${nm}<small>${f2(v)}</small></button>`).join("")}</div>
+  <input id="pk" type="range" min="0.4" max="0.9" step="0.01" value="${c.ind}" aria-label="Indice di carico"><div class="tot" id="pi">${f2(c.ind)} g/cm²</div>`;
+const panHtml=r=>`<div id="pan">${panInner(panCfg(r))}</div>`;
+function bindPan(r,upd){
+  const box=$("#pan"),get=()=>panCfg(r),put=c=>{LS.s("teglia:"+r.nome,c);LS.s("tegliaUltima",c)};
+  const hook=()=>{
+    box.querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>{put({...get(),f:b.dataset.pf,...DEFD[b.dataset.pf]});box.innerHTML=panInner(get());hook();upd()});
+    box.querySelectorAll("[data-pd]").forEach(i=>i.oninput=()=>{put({...get(),[i.dataset.pd]:parseFloat(i.value)});upd()});
+    box.querySelectorAll("[data-pi]").forEach(b=>b.onclick=()=>{put({...get(),ind:+b.dataset.pi});box.innerHTML=panInner(get());hook();upd()});
+    const k=box.querySelector("#pk");if(k)k.oninput=()=>{const v=parseFloat(k.value);put({...get(),ind:v});box.querySelector("#pi").textContent=f2(v)+" g/cm²";box.querySelectorAll("[data-pi]").forEach(b=>b.classList.toggle("on",Math.abs(+b.dataset.pi-v)<0.0005));upd()};
+  };
+  hook();
+}
 function esporta(){
   const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("lv:"))d[k]=localStorage.getItem(k)}
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"lievitati",dati:d})],{type:"application/json"}));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"lievitati",versione:VERSIONE,dati:d})],{type:"application/json"}));
   a.download="lievitati-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();
 }
 function importa(f){
